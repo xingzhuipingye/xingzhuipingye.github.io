@@ -3,50 +3,508 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>个人网站</title>
-    <!-- 简单样式，让页面更美观 -->
+    <title>Code Hub - 计算机编程资源站</title>
     <style>
+        /* 全局样式重置与基础配置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "Roboto", "Microsoft YaHei", sans-serif;
+        }
+
+        /* 科技风背景与渐变 */
         body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 导航栏样式 - 固定顶部，磨砂玻璃效果 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem 5rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar .logo i {
+            font-size: 1.8rem;
+        }
+
+        .navbar .menu {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .navbar .menu a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar .menu a:hover {
+            color: #38bdf8;
+        }
+
+        .navbar .menu a::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #38bdf8;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .menu a:hover::after {
+            width: 100%;
+        }
+
+        /* 主内容区域 - 顶部留导航栏空间 */
+        .main {
+            padding: 8rem 5rem 5rem;
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 40px 20px;
-            text-align: center;
-            background-color: #f5f5f5;
         }
-        .title {
-            color: #2c3e50;
-            margin-bottom: 30px;
+
+        /* 首页英雄区域 */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4rem;
+            margin-bottom: 8rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 0.3s;
         }
-        .desc {
-            color: #666;
-            margin-bottom: 40px;
-            font-size: 16px;
+
+        .hero .content {
+            flex: 1;
         }
-        .btn {
+
+        .hero .content h1 {
+            font-size: 3rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero .content p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .hero .content .btn {
             display: inline-block;
-            padding: 15px 30px;
-            background-color: #3498db;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
             color: white;
             text-decoration: none;
             border-radius: 8px;
-            font-size: 18px;
-            margin-bottom: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
         }
-        .btn:hover {
-            background-color: #2980b9;
+
+        .hero .content .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
         }
-        .qrcode {
-            width: 200px;
-            height: 200px;
-            margin: 0 auto;
-            border: 2px solid #eee;
-            padding: 10px;
-            background-color: white;
+
+        .hero .image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero .image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        /* 分类区域 */
+        .category {
+            margin-bottom: 8rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 0.6s;
+        }
+
+        .category .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .category .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            border-radius: 2px;
+        }
+
+        .category .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .category .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .category .card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
+        }
+
+        .category .card .card-icon {
+            font-size: 2.5rem;
+            color: #38bdf8;
+            margin-bottom: 1.5rem;
+        }
+
+        .category .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        .category .card p {
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* 链接区域 */
+        .links {
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 0.9s;
+        }
+
+        .links .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .links .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            border-radius: 2px;
+        }
+
+        .links .link-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .links .link-item {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 8px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .links .link-item:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 5px 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .links .link-item a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: #e2e8f0;
+        }
+
+        .links .link-item a .link-icon {
+            font-size: 1.5rem;
+            color: #38bdf8;
+        }
+
+        .links .link-item a .link-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .links .link-item a:hover .link-text {
+            color: #38bdf8;
+        }
+
+        /* 页脚样式 */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            margin-top: 5rem;
+        }
+
+        /* 动画效果 - 淡入上移 */
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 响应式适配 - 手机端友好 */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem 2rem;
+            }
+
+            .navbar .menu {
+                gap: 1.5rem;
+            }
+
+            .main {
+                padding: 7rem 2rem 3rem;
+            }
+
+            .hero {
+                flex-direction: column-reverse;
+                gap: 2rem;
+                margin-bottom: 5rem;
+            }
+
+            .hero .content h1 {
+                font-size: 2rem;
+            }
+
+            .category .section-title,
+            .links .section-title {
+                font-size: 1.7rem;
+            }
         }
     </style>
+    <!-- 引入图标库 - 提供编程/科技相关图标，无需本地下载 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
 </head>
 <body>
-    <h1 class="title">个人网站</h1>
+    <!-- 导航栏 - 包含首页、分类、链接 -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa fa-code"></i>
+            <span>Code Hub</span>
+        </div>
+        <div class="menu">
+            <a href="#home">首页</a>
+            <a href="#category">分类</a>
+            <a href="#links">链接</a>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <div class="main">
+        <!-- 首页区域 -->
+        <section class="hero" id="home">
+            <div class="content">
+                <h1>探索计算机编程的无限可能</h1>
+                <p>汇聚优质编程资源、技术文档与开发工具，助力开发者快速成长。从入门到进阶，从前端到后端，一站式解决你的编程需求。</p>
+                <a href="#category" class="btn">浏览资源分类</a>
+            </div>
+            <div class="image">
+                <!-- 编程相关图片 - 使用免费在线图库，无需本地上传，避免跨域 -->
+                <img src="https://picsum.photos/id/0/500/400" alt="编程开发桌面">
+                <!-- 图片说明：id=0 对应编程代码桌面图，picsum.photos 是免费无版权图片库，稳定可用 -->
+            </div>
+        </section>
+
+        <!-- 分类区域 -->
+        <section class="category" id="category">
+            <h2 class="section-title">编程资源分类</h2>
+            <div class="card-container">
+                <!-- 分类卡片1 - 前端开发 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-html5"></i>
+                    </div>
+                    <h3>前端开发</h3>
+                    <p>包含HTML、CSS、JavaScript、Vue、React等框架资源，以及前端工程化、性能优化相关文档。</p>
+                </div>
+                <!-- 分类卡片2 - 后端开发 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-server"></i>
+                    </div>
+                    <h3>后端开发</h3>
+                    <p>覆盖Java、Python、Go、Node.js等后端语言，以及数据库、服务器部署、接口开发相关教程。</p>
+                </div>
+                <!-- 分类卡片3 - 移动端开发 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-mobile"></i>
+                    </div>
+                    <h3>移动端开发</h3>
+                    <p>提供Android、iOS、Flutter、React Native等跨平台开发资源，助力快速构建移动应用。</p>
+                </div>
+                <!-- 分类卡片4 - 人工智能 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-brain"></i>
+                    </div>
+                    <h3>人工智能</h3>
+                    <p>包含机器学习、深度学习、大模型开发、数据挖掘等相关资源，以及TensorFlow、PyTorch框架教程。</p>
+                </div>
+                <!-- 分类卡片5 - 工具资源 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-wrench"></i>
+                    </div>
+                    <h3>开发工具</h3>
+                    <p>推荐优质代码编辑器、调试工具、接口测试工具与自动化部署工具，提升开发效率。</p>
+                </div>
+                <!-- 分类卡片6 - 算法数据结构 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa fa-sort-amount-asc"></i>
+                    </div>
+                    <h3>算法与数据结构</h3>
+                    <p>覆盖经典算法、LeetCode刷题指南、数据结构详解，助力面试与算法能力提升。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 链接区域 -->
+        <section class="links" id="links">
+            <h2 class="section-title">优质编程链接</h2>
+            <div class="link-container">
+                <!-- 链接1 - GitHub -->
+                <div class="link-item">
+                    <a href="https://github.com" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-github"></i>
+                        </div>
+                        <div class="link-text">GitHub</div>
+                    </a>
+                </div>
+                <!-- 链接2 - Stack Overflow -->
+                <div class="link-item">
+                    <a href="https://stackoverflow.com" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-stack-overflow"></i>
+                        </div>
+                        <div class="link-text">Stack Overflow</div>
+                    </a>
+                </div>
+                <!-- 链接3 - MDN 文档 -->
+                <div class="link-item">
+                    <a href="https://developer.mozilla.org" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <div class="link-text">MDN Web 文档</div>
+                    </a>
+                </div>
+                <!-- 链接4 - LeetCode -->
+                <div class="link-item">
+                    <a href="https://leetcode.cn" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-code-fork"></i>
+                        </div>
+                        <div class="link-text">LeetCode 中国</div>
+                    </a>
+                </div>
+                <!-- 链接5 - Coze 技能商店 -->
+                <div class="link-item">
+                    <a href="https://www.coze.cn" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-robot"></i>
+                        </div>
+                        <div class="link-text">Coze 扣子</div>
+                    </a>
+                </div>
+                <!-- 链接6 - 菜鸟教程 -->
+                <div class="link-item">
+                    <a href="https://www.runoob.com" target="_blank">
+                        <div class="link-icon">
+                            <i class="fa fa-graduation-cap"></i>
+                        </div>
+                        <div class="link-text">菜鸟教程</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>© 2026 Code Hub - 计算机编程资源站 | 托管于 GitHub Pages</p>
+    </footer>
+
+    <!-- 平滑滚动脚本 - 点击导航栏链接平滑跳转至对应区域 -->
+    <script>
+        document.querySelectorAll('.navbar .menu a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80, // 偏移量避开导航栏
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
 </body>
 </html>
